@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quiz – Pergunta por Pergunta</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+
+  </style>
+</head>
+<body>
+
+  <h1>Plano de Estudo</h1>
+
+  <div class="card" id="card">
+    <!-- Conteúdo gerado por JS -->
+    <div id="quiz-area"></div>
+  </div>
+
+  <script>
+  // Perguntas originais + adicionais sobre ficheiros .txt e bibliotecas
+  const perguntasOrig = [
+      // Novas questões sobre ficheiros (.txt)
+      { q: "O que faz o modo 'w' no fopen() em PHP?", a: "a", exp: "'w' abre o ficheiro para escrita e cria ou sobrescreve o ficheiro existente. Ex.: $ficheiro = fopen(\"exemplo.txt\", \"w\"); fwrite($ficheiro, \"Olá Ruth!\nEste é um exemplo de escrita.\"); fclose($ficheiro);" },
+      { q: "Qual modo deve usar para adicionar conteúdo no fim de um ficheiro sem apagar o existente?", a: "b", exp: "Use 'a' (append) para abrir e escrever no fim sem remover o conteúdo existente: fopen('exemplo.txt','a')." },
+      { q: "Qual função lê todo o conteúdo de um ficheiro para uma string?", a: "c", exp: "file_get_contents('exemplo.txt') lê o ficheiro completo e retorna como string." },
+      { q: "Qual função escreve dados num ficheiro aberto?", a: "b", exp: "fwrite($ficheiro, 'texto') escreve dados no ficheiro apontado por handle." },
+      { q: "Como fechar um ficheiro após terminar leitura/escrita?", a: "a", exp: "Use fclose($ficheiro) para fechar o handle e liberar recursos." },
+      { q: "Qual função lê uma linha de cada vez de um ficheiro?", a: "c", exp: "fgets($ficheiro) lê até ao próximo \n ou ao número de bytes solicitado; útil para ler linha a linha." },
+      { q: "Qual função lê ficheiros binários ou blocos de bytes?", a: "a", exp: "fread($ficheiro, $length) lê um número específico de bytes — usado para binário ou blocos." },
+      { q: "Qual comando escreve rapidamente uma string num ficheiro (cria/replace) sem abrir handle manual?", a: "b", exp: "file_put_contents('exemplo.txt','conteudo') escreve a string inteira num ficheiro e cria-o se não existir." },
+      { q: "Exemplo: Como criar e escrever 'Olá' num ficheiro chamado exemplo.txt?", a: "a", exp: "$f = fopen('exemplo.txt','w'); fwrite($f,'Olá'); fclose($f); — isso cria ou sobrescreve o ficheiro com 'Olá'." },
+      { q: "O que acontece se usar fopen('exemplo.txt','r') e o ficheiro não existir?", a: "c", exp: "O modo 'r' abre para leitura e requer que o ficheiro exista; se não existir, fopen retorna false e gera warning." },
+      // Perguntas originais que estavam no quiz anteriormente (mantidas)
+      { q: "Qual função abre um ficheiro em PHP?", a: "b", exp: "A função usada é fopen()." },
+      { q: "Qual modo abre um ficheiro para escrita binária?", a: "a", exp: "'wb' é usado para escrita binária (write binary)." },
+      { q: "Qual função lê uma linha de um ficheiro?", a: "b", exp: "fgets() lê uma linha de um ficheiro." },
+      { q: "Qual função escreve dados num ficheiro?", a: "a", exp: "fwrite() escreve dados num ficheiro." },
+      { q: "Qual biblioteca PHP é usada para manipular ficheiros Excel?", a: "a", exp: "PhpSpreadsheet é a biblioteca para ficheiros Excel." },
+      { q: "Qual função lê todo o conteúdo de um ficheiro?", a: "c", exp: "file_get_contents() lê todo o conteúdo do ficheiro." },
+      { q: "Qual função apaga um ficheiro?", a: "a", exp: "unlink() apaga um ficheiro." },
+      { q: "Qual função move um ficheiro carregado via formulário?", a: "a", exp: "move_uploaded_file() move ficheiros enviados via formulário." },
+      { q: "Qual função lê entrada da consola?", a: "b", exp: "fgets(STDIN) lê a entrada padrão no PHP CLI." },
+      { q: "Qual função escreve na consola com formatação?", a: "c", exp: "printf() escreve com formatação." },
+      { q: "Qual biblioteca permite abstração de sistemas de ficheiros?", a: "a", exp: "Flysystem faz abstração de sistemas de ficheiros." },
+      { q: "Qual biblioteca é usada para requisições HTTP?", a: "a", exp: "Guzzle é usada para requisições HTTP." },
+      { q: "Qual biblioteca é usada para manipulação de datas em PHP?", a: "a", exp: "Carbon é usada para manipulação de datas." },
+      { q: "Qual comando instala uma biblioteca com Composer?", a: "a", exp: "composer require pacote/nome instala uma dependência." },
+      { q: "Qual arquivo define dependências no Composer?", a: "a", exp: "composer.json define as dependências do projeto." },
+      { q: "Qual modo abre um ficheiro para anexar conteúdo?", a: "c", exp: "'a' abre para append (anexar)." },
+      { q: "Qual função lê ficheiros binários em blocos?", a: "a", exp: "fread() lê bytes do ficheiro." },
+      { q: "Qual função escreve dados binários?", a: "a", exp: "fwrite() escreve dados binários quando em modo binário." },
+      { q: "Qual função fecha um ficheiro?", a: "a", exp: "fclose() fecha o ficheiro." },
+      { q: "Qual biblioteca PHP é usada para validação de dados?", a: "a", exp: "Respect/Validation é usada para validação." },
+
+      // Questões sobre bibliotecas e frameworks (31-40)
+      { q: "O que é uma biblioteca de software?", a: "a", exp: "Uma biblioteca é um conjunto de funções/classes reutilizáveis que os programadores podem usar para tarefas comuns, evitando reescrever código." },
+      { q: "Qual a diferença entre biblioteca estática e dinâmica?", a: "a", exp: "Biblioteca estática é vinculada ao binário em tempo de compilação; biblioteca dinâmica (shared) é carregada em tempo de execução." },
+      { q: "O que é a 'biblioteca padrão' de uma linguagem?", a: "b", exp: "A biblioteca padrão (standard library) é o conjunto de módulos/funcionalidades incluídas com a linguagem ou runtime por defeito." },
+      { q: "Qual a principal função das bibliotecas no desenvolvimento de software?", a: "b", exp: "Promover reutilização de código, abstrair complexidade e acelerar o desenvolvimento." },
+      { q: "Qual a vantagem de usar bibliotecas mantidas por comunidades?", a: "a", exp: "Bibliotecas comunitárias geralmente têm manutenção ativa, correções de bugs e atualizações de segurança." },
+      { q: "Como um framework se diferencia de uma biblioteca?", a: "c", exp: "Um framework fornece uma estrutura e regras arquiteturais, invertendo o controlo (IoC): o framework chama o seu código, ao contrário de uma biblioteca que é chamada pelo seu código." },
+      { q: "Qual é um exemplo de framework PHP com bibliotecas integradas?", a: "a", exp: "Laravel é um framework PHP que integra diversas bibliotecas e pacotes para tarefas como roteamento, ORM e filas." },
+      { q: "O que faz o Composer no ecossistema PHP?", a: "a", exp: "Composer gere dependências, resolve versões e instala bibliotecas de terceiros no projeto." },
+      { q: "Qual prática ajuda a evitar conflitos entre bibliotecas?", a: "a", exp: "Usar namespaces, versionamento semântico e um bom gestor de dependências (Composer) ajuda a evitar conflitos." },
+      { q: "Por que atualizar regularmente as bibliotecas de um projeto?", a: "a", exp: "Atualizações trazem correções de segurança, correção de bugs e melhorias; não atualizar deixa o projeto vulnerável." }
+    ];
+
+    const opcoes = {
+      1: ["Cria ou sobrescreve um ficheiro (escrita)", "Abre para append (escrever no fim)", "Abre apenas para leitura"],
+      2: ["Apaga o ficheiro antes de escrever", "Abre para anexar no fim (append)", "Abre para leitura exclusiva"],
+      3: ["fopen()", "fread()", "file_get_contents()"],
+      4: ["fopen()", "fwrite()", "fclose()"],
+      5: ["fclose()", "fopen()", "unlink()"],
+      6: ["fread()", "file_get_contents()", "fgets()"],
+      7: ["fread()", "fgets()", "file_get_contents()"],
+      8: ["fopen + fwrite", "file_put_contents()", "fclose + fopen"],
+      9: ["$f = fopen('exemplo.txt','w'); fwrite($f,'Olá'); fclose($f);", "file_put_contents('exemplo.txt','Olá');", "Ambos (as opções a e b estão corretas)"],
+      10: ["Fecha o ficheiro e libera o handle", "Cria o ficheiro se não existir", "Retorna false sem avisos"],
+      // opções originais (para as questões adicionadas)
+      11: ["open()", "fopen()", "file_open()"],
+      12: ["'wb'", "'rb'", "'w'"],
+      13: ["fread()", "fgets()", "file_get_contents()"],
+      14: ["fwrite()", "echo()", "write_file()"],
+      15: ["PhpSpreadsheet", "Carbon", "Guzzle"],
+      16: ["fgets()", "fread()", "file_get_contents()"],
+      17: ["unlink()", "remove()", "delete_file()"],
+      18: ["move_uploaded_file()", "upload_file()", "move_file()"],
+      19: ["input()", "fgets(STDIN)", "readline()"],
+      20: ["echo()", "print()", "printf()"],
+      21: ["Flysystem", "PhpSpreadsheet", "Carbon"],
+      22: ["Guzzle", "Mailgun", "Passport"],
+      23: ["Carbon", "Respect", "DateTimePlus"],
+      24: ["composer require", "composer install", "composer update"],
+      25: ["composer.json", "package.json", "config.php"],
+      26: ["'r'", "'w'", "'a'"],
+      27: ["fread()", "fgets()", "read_bin()"],
+      28: ["fwrite()", "write_bin()", "bin_write()"],
+      29: ["fclose()", "close_file()", "end_file()"],
+      30: ["Respect/Validation", "Carbon", "PhpSpreadsheet"],
+      // opções para as novas questões sobre bibliotecas (31-40)
+      31: ["Conjunto de funções/classes reutilizáveis", "Um serviço de nuvem", "Um sistema operativo"],
+      32: ["Estática vinculada em compilação; dinâmica carregada em runtime", "Semelhantes — apenas nomes diferentes", "Dinâmicas são sempre mais rápidas"],
+      33: ["Código distribuído separadamente", "Conjunto incluído com a linguagem/runtime", "Só para frameworks"],
+      34: ["Aumentar custos de manutenção", "Reutilização e abstração de complexidade", "Substituir sistemas operativos"],
+      35: ["Manutenção ativa, correções e comunidade", "Maior custo sem benefícios", "Tornam o código proprietário"],
+      36: ["São sinónimos", "São mais leves que bibliotecas", "Framework impõe estrutura e chama seu código (IoC)"],
+      37: ["Laravel", "Composer", "Respect/Validation"],
+      38: ["Gerir dependências e instalar bibliotecas", "Compilar PHP para produção", "Substituir o servidor web"],
+      39: ["Usar namespaces e um bom gestor de dependências", "Instalar bibliotecas manualmente sem versões", "Evitar usar bibliotecas externas"],
+      40: ["Receber correções de segurança e melhorias", "Diminuir a segurança", "Não tem impacto relevante"]
+    };
+
+    // util: embaralhar array (Fisher-Yates)
+    function shuffleArray(arr){
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Embaralhar perguntas (mantendo referência ao índice original para buscar as opções)
+    let perguntas = shuffleArray(perguntasOrig.map((p, i) => ({ ...p, origIdx: i })));
+
+    // Estado
+    let current = 0;
+    let total = perguntas.length;
+    let respostasUsuario = Array(total).fill(null); // 'a'|'b'|'c' ou null
+
+    const quizArea = document.getElementById('quiz-area');
+
+    // keyboard navigation (setas e enter)
+    document.addEventListener('keydown', (e) => {
+      const optionsDiv = document.getElementById('options');
+      if (!optionsDiv) return;
+      const buttons = Array.from(optionsDiv.querySelectorAll('.option-btn'));
+      if (buttons.length === 0) return;
+      const active = document.activeElement;
+      let idx = buttons.indexOf(active);
+      if (e.key === 'ArrowDown'){
+        e.preventDefault();
+        const next = (idx === -1) ? 0 : Math.min(buttons.length - 1, idx + 1);
+        buttons[next].focus();
+      } else if (e.key === 'ArrowUp'){
+        e.preventDefault();
+        const prev = (idx === -1) ? 0 : Math.max(0, idx - 1);
+        buttons[prev].focus();
+      } else if (e.key === 'Enter'){
+        if (document.activeElement && document.activeElement.classList.contains('option-btn')){
+          document.activeElement.click();
+        } else if (document.activeElement && document.activeElement.id === 'nextBtn'){
+          document.activeElement.click();
+        }
+      } else if (e.key === 'ArrowLeft'){
+        const prevBtn = document.getElementById('prevBtn'); if (prevBtn && !prevBtn.disabled) prevBtn.click();
+      } else if (e.key === 'ArrowRight'){
+        const nextBtn = document.getElementById('nextBtn'); if (nextBtn && !nextBtn.disabled) nextBtn.click();
+      }
+    });
+
+    function renderQuestion(index) {
+      const p = perguntas[index];
+      const rawOpts = opcoes[p.origIdx+1];
+      // montar array de objetos e embaralhar opções
+      const optObjs = rawOpts.map((text, i) => ({ text, letter: String.fromCharCode(97 + i) }));
+      const shuffledOpts = shuffleArray(optObjs);
+
+      quizArea.innerHTML = `
+        <div class="progress-wrap">
+          <div class="progress-bar"><div id="progressFill"></div></div>
+          <div class="progress-count" id="progressCount"></div>
+        </div>
+        <div class="question-number">Pergunta ${index+1} de ${total}</div>
+        <div class="question-text">${p.q}</div>
+        <div class="options" id="options" role="list"></div>
+        <div id="explanation" class="explanation" aria-live="polite" style="display:none"></div>
+        <div class="controls">
+          <div class="progress" id="progressText"></div>
+          <div>
+            <button class="btn ghost" id="prevBtn">Anterior</button>
+            <button class="btn primary" id="nextBtn" disabled>Próxima</button>
+          </div>
+        </div>
+      `;
+
+      const optionsDiv = document.getElementById('options');
+      shuffledOpts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.type = 'button';
+        btn.dataset.value = opt.letter; // mantém a letra original (a,b,c)
+        btn.setAttribute('aria-label', `${opt.letter.toUpperCase()}: ${opt.text}`);
+        btn.tabIndex = 0;
+        btn.innerHTML = `<strong>${opt.letter.toUpperCase()})</strong> ${opt.text}`;
+        btn.addEventListener('click', () => selectOption(index, opt.letter));
+        optionsDiv.appendChild(btn);
+      });
+
+      // Previous / Next
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      prevBtn.disabled = index === 0;
+      prevBtn.onclick = () => { current = Math.max(0, current - 1); renderQuestion(current); };
+
+      nextBtn.onclick = () => {
+        if (current === total - 1) {
+          showResults();
+        } else {
+          current = Math.min(total - 1, current + 1);
+          renderQuestion(current);
+        }
+      };
+
+      // atualizar progresso visual
+      updateProgress();
+
+      // se já respondeu esta pergunta, mostrar estado
+      if (respostasUsuario[index]){
+        applyFeedbackForExistingAnswer(index);
+        nextBtn.disabled = false;
+      }
+
+      // ajustar label do botão final
+      nextBtn.textContent = (current === total -1) ? 'Verificar resultado' : 'Próxima';
+    }
+
+    function applyFeedbackForExistingAnswer(questionIndex){
+      const p = perguntas[questionIndex];
+      const sel = respostasUsuario[questionIndex];
+      const optionsDiv = document.getElementById('options');
+      if (!optionsDiv) return;
+      const buttons = Array.from(optionsDiv.querySelectorAll('.option-btn'));
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.value === p.a) b.classList.add('correct');
+        if (sel && b.dataset.value === sel && sel !== p.a) b.classList.add('incorrect');
+      });
+      const explanation = document.getElementById('explanation');
+      explanation.style.display = 'block';
+      explanation.textContent = p.exp || '';
+    }
+
+    function selectOption(questionIndex, letra){
+      const p = perguntas[questionIndex];
+      respostasUsuario[questionIndex] = letra;
+      const optionsDiv = document.getElementById('options');
+      const buttons = Array.from(optionsDiv.querySelectorAll('.option-btn'));
+      buttons.forEach(b => {
+        b.classList.remove('selected','correct','incorrect');
+        b.disabled = true; // bloquear após selecionar (feedback instantâneo)
+        if (b.dataset.value === letra) b.classList.add('selected');
+        if (b.dataset.value === p.a) b.classList.add('correct');
+        if (b.dataset.value === letra && letra !== p.a) b.classList.add('incorrect');
+      });
+      // mostrar explicação
+      const explanation = document.getElementById('explanation');
+      explanation.style.display = 'block';
+      explanation.textContent = p.exp || '';
+      // habilitar botão próxima
+      const nextBtn = document.getElementById('nextBtn'); if (nextBtn) nextBtn.disabled = false;
+      updateProgress();
+    }
+
+    function updateProgress(){
+      const answeredCount = respostasUsuario.filter(r => r !== null).length;
+      const progressText = document.getElementById('progressText');
+      if (progressText) progressText.textContent = `${answeredCount} respondidas · ${total - answeredCount} restantes`;
+      const progressCount = document.getElementById('progressCount');
+      if (progressCount) progressCount.textContent = `${answeredCount}/${total}`;
+      const fill = document.getElementById('progressFill');
+      if (fill) fill.style.width = `${Math.round((answeredCount/total)*100)}%`;
+    }
+
+    function showResults(){
+      const results = perguntas.map((p, i) => ({ index: i, correct: respostasUsuario[i] === p.a, user: respostasUsuario[i] }));
+      const correctCount = results.filter(r => r.correct).length;
+      quizArea.innerHTML = `
+        <div style="text-align:center">
+          <h2>Resultado</h2>
+          <div style="font-size:20px; margin-bottom:6px">Você acertou <strong>${correctCount}</strong> de ${total} perguntas.</div>
+          <div style="margin-bottom:12px; color:#002">${feedbackMessage(correctCount)}</div>
+        </div>
+        <div class="results" id="resultsList"></div>
+        <div style="text-align:center" class="restart"><button id="restartBtn" class="btn primary">Refazer Quiz</button></div>
+      `;
+
+      const resultsList = document.getElementById('resultsList');
+      results.forEach(r => {
+        const item = document.createElement('div');
+        item.className = 'result-item ' + (r.correct ? 'correct' : 'wrong');
+        const num = document.createElement('div');
+        num.style.fontWeight = '700';
+        num.style.width = '42px';
+        num.textContent = (r.index+1);
+        const text = document.createElement('div');
+        const correctLetter = perguntas[r.index].a.toUpperCase();
+        const userLetter = r.user ? r.user.toUpperCase() : '—';
+        text.innerHTML = `<div>Pergunta ${r.index+1} — sua resposta: <strong>${userLetter}</strong> · correta: <strong>${correctLetter}</strong></div>`;
+        item.appendChild(num);
+        item.appendChild(text);
+        resultsList.appendChild(item);
+      });
+
+      document.getElementById('restartBtn').onclick = () => {
+        // reset: embaralhar novamente
+        perguntas = shuffleArray(perguntasOrig.map((p, i) => ({ ...p, origIdx: i })));
+        total = perguntas.length;
+        respostasUsuario = Array(total).fill(null);
+        current = 0;
+        renderQuestion(current);
+      };
+    }
+
+    function feedbackMessage(acertos){
+      if (acertos >= Math.ceil(total*0.8)) return 'Excelente domínio do tema!';
+      if (acertos >= Math.ceil(total*0.6)) return 'Bom progresso, revise os pontos fracos.';
+      return 'Vamos revisar juntos os pontos fracos!';
+    }
+
+    // Inicializa
+    renderQuestion(current);
+  </script>
+
+</body>
+</html>
